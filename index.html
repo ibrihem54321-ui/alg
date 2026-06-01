@@ -1,0 +1,988 @@
+
+<style>
+:root{
+  --font-sans: 'Cairo', 'Segoe UI', Tahoma, Geneva, sans-serif;
+  --font-mono: 'Courier New', Courier, monospace;
+  --border-radius-sm: 10px;
+  --border-radius-md: 16px;
+  --border-radius-lg: 24px;
+  --color-background: #f4f7fb;
+  --color-surface: rgba(255,255,255,0.95);
+  --color-surface-strong: #ffffff;
+  --color-border: rgba(93, 114, 124, 0.16);
+  --color-border-strong: rgba(73, 93, 105, 0.18);
+  --color-text: #17212f;
+  --color-text-secondary: #556174;
+  --color-text-muted: #7a8793;
+  --color-info: #1f67c1;
+  --color-info-soft: #e6eefc;
+  --color-success: #1e7a3a;
+  --color-success-soft: #ecf6ea;
+  --color-warning: #9f6400;
+  --color-warning-soft: #fff4d6;
+  --color-danger: #972d2d;
+  --color-danger-soft: #fce9e9;
+  --shadow-soft: 0 22px 60px rgba(29, 57, 90, 0.08);
+}
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+html{
+  scroll-behavior:smooth;
+}
+body{
+  min-height:100vh;
+  font-family:var(--font-sans);
+  line-height:1.65;
+  direction:rtl;
+  background: radial-gradient(circle at top right, rgba(31,103,193,0.14), transparent 25%),
+              linear-gradient(180deg, #eef4fb 0%, var(--color-background) 100%);
+  color:var(--color-text);
+}
+.sr-only{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0;
+}
+.wrap{
+  max-width:1220px;
+  margin:0 auto;
+  padding:2rem 1rem 4rem;
+}
+.nav{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:1.75rem;
+  padding:1rem 0 0;
+  border-bottom:1px solid var(--color-border);
+  position:sticky;
+  top:0;
+  z-index:10;
+  backdrop-filter: blur(12px);
+  background: rgba(244,247,251,0.92);
+}
+.nav-btn{
+  appearance:none;
+  border:none;
+  border-radius:999px;
+  padding:0.8rem 1.1rem;
+  font-size:13px;
+  font-weight:600;
+  color:var(--color-text-secondary);
+  background: rgba(255,255,255,0.82);
+  box-shadow: inset 0 0 0 1px rgba(88,108,129,0.12);
+  cursor:pointer;
+  transition:all 180ms ease;
+}
+.nav-btn:hover{
+  transform:translateY(-1px);
+  box-shadow: 0 10px 22px rgba(25,47,81,0.08);
+}
+.nav-btn.active{
+  color:#ffffff;
+  background: linear-gradient(135deg, #1f67c1, #1b4db4);
+  box-shadow: 0 14px 25px rgba(31,103,193,0.25);
+}
+.section{
+  display:none;
+  opacity:0;
+  transform:translateY(8px);
+  transition:opacity 200ms ease, transform 200ms ease;
+}
+.section.active{
+  display:block;
+  opacity:1;
+  transform:translateY(0);
+}
+.algo-card{
+  background: var(--color-surface);
+  border:1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+  padding:1.5rem;
+  margin-bottom:1.4rem;
+  box-shadow: var(--shadow-soft);
+}
+.algo-title{
+  font-size:1.2rem;
+  font-weight:700;
+  letter-spacing:.02em;
+  color: var(--color-text);
+  margin-bottom:0.35rem;
+}
+.algo-sub{
+  font-size:0.95rem;
+  color: var(--color-text-secondary);
+  margin-bottom:1.15rem;
+}
+.formula-box,
+.calc-area,
+.cmp-card,
+.vis-area>svg,
+.alert-tip{
+  border-radius: var(--border-radius-md);
+}
+.formula-box{
+  background: rgba(31,103,193,0.06);
+  border:1px solid rgba(31,103,193,0.14);
+  padding:1rem 1.1rem;
+  font-family:var(--font-mono);
+  font-size:0.95rem;
+  color:var(--color-text);
+  margin-bottom:1.25rem;
+}
+.formula-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:0.8rem;
+  align-items:flex-start;
+  margin-bottom:0.65rem;
+}
+.formula-label{
+  min-width:110px;
+  color:var(--color-text-secondary);
+  font-size:0.87rem;
+}
+.step-block{
+  margin-bottom:1.25rem;
+}
+.step-row{
+  display:flex;
+  gap:0.85rem;
+  align-items:flex-start;
+  padding:0.85rem 0;
+  border-bottom:1px solid rgba(88,108,129,0.1);
+}
+.step-row:last-child{
+  border-bottom:none;
+}
+.step-n{
+  width:30px;
+  min-width:30px;
+  height:30px;
+  border-radius:50%;
+  background: var(--color-info-soft);
+  color: var(--color-info);
+  font-size:0.92rem;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  margin-top:2px;
+}
+.step-txt{
+  color:var(--color-text);
+  font-size:0.96rem;
+  line-height:1.85;
+}
+.step-code{
+  display:inline-flex;
+  padding:0.2rem 0.55rem;
+  border-radius:0.7rem;
+  background:rgba(42,57,84,0.06);
+  border:1px solid rgba(42,57,84,0.08);
+  font-family:var(--font-mono);
+  font-size:0.86rem;
+}
+.badge-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:1rem;
+}
+.badge{
+  font-size:0.82rem;
+  padding:0.55rem 0.85rem;
+  border-radius:999px;
+  font-weight:700;
+  letter-spacing:0.01em;
+}
+.b-green{background:var(--color-success-soft);color:var(--color-success);}
+.b-red{background:var(--color-danger-soft);color:var(--color-danger);}
+.b-blue{background:var(--color-info-soft);color:var(--color-info);}
+.b-amber{background:var(--color-warning-soft);color:var(--color-warning);}
+.calc-area{
+  background: rgba(255,255,255,0.96);
+  border:1px solid rgba(88,108,129,0.11);
+  padding:1.1rem;
+  margin-bottom:1.2rem;
+}
+.calc-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:0.85rem;
+  align-items:center;
+  margin-bottom:0.9rem;
+}
+.calc-label{
+  min-width:110px;
+  font-size:0.92rem;
+  color:var(--color-text-secondary);
+}
+.calc-in{
+  min-width:90px;
+  max-width:240px;
+  width:100%;
+  padding:0.85rem 1rem;
+  border-radius:14px;
+  border:1px solid rgba(88,108,129,0.18);
+  background: #f8fbff;
+  color:var(--color-text);
+  font-size:0.95rem;
+  font-family:var(--font-mono);
+  text-align:center;
+  transition:border-color 180ms ease, box-shadow 180ms ease;
+}
+.calc-in:focus{
+  outline:none;
+  border-color:rgba(31,103,193,0.45);
+  box-shadow:0 0 0 4px rgba(31,103,193,0.08);
+}
+.calc-btn{
+  border:none;
+  border-radius:14px;
+  padding:0.9rem 1.25rem;
+  background: linear-gradient(135deg, #1f67c1, #1a56ab);
+  color:#fff;
+  font-size:0.95rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+}
+.calc-btn:hover{
+  transform:translateY(-1px);
+  box-shadow: 0 14px 28px rgba(31,103,193,0.18);
+}
+.calc-out{
+  font-size:0.92rem;
+  font-family:var(--font-mono);
+  color:var(--color-text);
+  background: #f8fbff;
+  border:1px solid rgba(88,108,129,0.12);
+  border-radius: var(--border-radius-md);
+  padding:1rem 1rem;
+  min-height:48px;
+  white-space:pre-wrap;
+  line-height:1.7;
+  word-break:break-word;
+}
+.alert-tip{
+  background:var(--color-warning-soft);
+  color:var(--color-warning);
+  border:1px solid rgba(159,100,0,0.18);
+  padding:1rem 1rem;
+  margin-top:1rem;
+  font-size:0.95rem;
+}
+.vis-area{
+  margin:1.25rem 0;
+}
+.vis-area>svg{
+  width:100%;
+  border-radius:var(--border-radius-md);
+  border:1px solid rgba(88,108,129,0.12);
+  background:#ffffff;
+}
+.cmp-grid{
+  display:grid;
+  grid-template-columns:repeat( auto-fit, minmax(220px, 1fr) );
+  gap:1rem;
+  margin-bottom:1rem;
+}
+.cmp-card{
+  background:rgba(255,255,255,0.94);
+  border:1px solid rgba(88,108,129,0.12);
+  border-radius: var(--border-radius-md);
+  padding:1rem 1rem;
+  box-shadow: 0 14px 35px rgba(21, 41, 69, 0.04);
+}
+.cmp-name{
+  font-size:0.98rem;
+  font-weight:700;
+  color:var(--color-text);
+  margin-bottom:0.8rem;
+}
+.cmp-row{
+  display:flex;
+  justify-content:space-between;
+  gap:0.5rem;
+  font-size:0.88rem;
+  color:var(--color-text-secondary);
+  padding:0.22rem 0;
+}
+.cmp-val{
+  color:var(--color-text);
+  font-weight:700;
+}
+@media (max-width: 860px) {
+  .nav{justify-content:center;}
+  .algo-card{padding:1.2rem;}
+  .calc-row,.formula-row,.step-row{gap:0.65rem;}
+  .calc-label{min-width:unset;width:100%;}
+  .calc-row{align-items:stretch;}
+  .calc-in{width:100%;}
+}
+@media (max-width: 640px) {
+  .wrap{padding:1.4rem 0.8rem 3rem;}
+  .algo-title{font-size:1.05rem;}
+  .algo-sub{font-size:0.88rem;}
+  .nav-btn{padding:0.72rem 0.95rem;font-size:0.85rem;}
+  .cmp-grid{grid-template-columns:1fr;}
+}
+</style>
+
+<div class="wrap">
+<h2 class="sr-only">مرجع خوارزميات التشفير التفاعلي</h2>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="show('additive')">الإضافي (قيصر)</button>
+  <button class="nav-btn" onclick="show('multiplicative')">الضربي</button>
+  <button class="nav-btn" onclick="show('affine')">الأفيني</button>
+  <button class="nav-btn" onclick="show('playfair')">Playfair</button>
+  <button class="nav-btn" onclick="show('transposition')">التبديلي</button>
+  <button class="nav-btn" onclick="show('xor')">XOR</button>
+  <button class="nav-btn" onclick="show('des')">DES / 3DES</button>
+  <button class="nav-btn" onclick="show('rsa')">RSA</button>
+  <button class="nav-btn" onclick="show('hash')">Hash (MD5/SHA)</button>
+  <button class="nav-btn" onclick="show('compare')">مقارنة شاملة</button>
+</div>
+
+<!-- ===== ADDITIVE ===== -->
+<div id="sec-additive" class="section active">
+  <div class="algo-card">
+    <div class="algo-title">تشفير الإضافة (Caesar Cipher)</div>
+    <div class="algo-sub">ص17-18 — أبسط أنواع الاستبدال الأحادي، يُضيف قيمة ثابتة لكل حرف</div>
+    <div class="formula-box">
+      <div class="formula-row"><span class="formula-label">تشفير:</span><span>C = (P + k) mod 26</span></div>
+      <div class="formula-row"><span class="formula-label">فك التشفير:</span><span>P = (C - k + 26) mod 26</span></div>
+      <div class="formula-row"><span class="formula-label">المفتاح k:</span><span>أي رقم من 1 إلى 25</span></div>
+    </div>
+    <div class="step-block">
+      <div class="step-row"><div class="step-n">1</div><div class="step-txt">حوّل كل حرف لرقم: <span class="step-code">A=0, B=1, ..., Z=25</span></div></div>
+      <div class="step-row"><div class="step-n">2</div><div class="step-txt">أضف المفتاح k لكل رقم</div></div>
+      <div class="step-row"><div class="step-n">3</div><div class="step-txt">طبّق <span class="step-code">mod 26</span> (إذا تجاوز 25 يبدأ من الأول)</div></div>
+      <div class="step-row"><div class="step-n">4</div><div class="step-txt">حوّل الرقم لحرف مرة ثانية</div></div>
+      <div class="step-row"><div class="step-n">⚠</div><div class="step-txt">فك التشفير: إذا طلع رقم سالب أضف 26</div></div>
+    </div>
+    <div class="calc-area">
+      <div class="calc-row">
+        <span class="calc-label">النص:</span>
+        <input class="calc-in" id="add-txt" value="HELLO" style="width:120px">
+        <span class="calc-label">k =</span>
+        <input class="calc-in" id="add-k" value="3" type="number" min="1" max="25">
+        <button class="calc-btn" onclick="doAdditive()">احسب</button>
+      </div>
+      <div class="calc-row" style="margin-bottom:0">
+        <span class="calc-label">الوضع:</span>
+        <label style="font-size:13px;cursor:pointer"><input type="radio" name="add-mode" value="enc" checked> تشفير</label>
+        <label style="font-size:13px;cursor:pointer;margin-right:12px"><input type="radio" name="add-mode" value="dec"> فك التشفير</label>
+      </div>
+      <div id="add-out" class="calc-out" style="margin-top:8px">اضغط احسب لرؤية الخطوات</div>
+    </div>
+    <div class="badge-row">
+      <span class="badge b-green">سريع جداً</span>
+      <span class="badge b-red">سهل الكسر (26 احتمال فقط)</span>
+      <span class="badge b-blue">استُخدم من يوليوس قيصر ~100 ق.م</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MULTIPLICATIVE ===== -->
+<div id="sec-multiplicative" class="section">
+  <div class="algo-card">
+    <div class="algo-title">التشفير الضربي (Multiplicative Cipher)</div>
+    <div class="algo-sub">ص19 — يضرب قيمة الحرف بالمفتاح بدل الجمع</div>
+    <div class="formula-box">
+      <div class="formula-row"><span class="formula-label">تشفير:</span><span>C = (P × k) mod 26</span></div>
+      <div class="formula-row"><span class="formula-label">فك التشفير:</span><span>P = (C × k⁻¹) mod 26</span></div>
+      <div class="formula-row"><span class="formula-label">شرط المفتاح:</span><span>gcd(k, 26) = 1 — أي k لا يقبل القسمة على 2 أو 13</span></div>
+      <div class="formula-row"><span class="formula-label">قيم صالحة:</span><span>1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25</span></div>
+    </div>
+    <div class="step-block">
+      <div class="step-row"><div class="step-n">1</div><div class="step-txt">تأكد أن k يحقق <span class="step-code">gcd(k,26)=1</span> وإلا لا يمكن فك التشفير</div></div>
+      <div class="step-row"><div class="step-n">2</div><div class="step-txt">حوّل الحرف لرقم، اضرب في k، ثم <span class="step-code">mod 26</span></div></div>
+      <div class="step-row"><div class="step-n">3</div><div class="step-txt">للفك: ابحث عن المعكوس الضربي <span class="step-code">k⁻¹</span> بحيث <span class="step-code">k × k⁻¹ ≡ 1 (mod 26)</span></div></div>
+    </div>
+    <div class="calc-area">
+      <div class="calc-row">
+        <span class="calc-label">النص:</span>
+        <input class="calc-in" id="mul-txt" value="HELLO" style="width:120px">
+        <span class="calc-label">k =</span>
+        <input class="calc-in" id="mul-k" value="7" type="number">
+        <button class="calc-btn" onclick="doMult()">احسب</button>
+      </div>
+      <div class="calc-row" style="margin-bottom:0">
+        <span class="calc-label">الوضع:</span>
+        <label style="font-size:13px;cursor:pointer"><input type="radio" name="mul-mode" value="enc" checked> تشفير</label>
+        <label style="font-size:13px;cursor:pointer;margin-right:12px"><input type="radio" name="mul-mode" value="dec"> فك التشفير</label>
+      </div>
+      <div id="mul-out" class="calc-out" style="margin-top:8px">اضغط احسب لرؤية الخطوات</div>
+    </div>
+    <div class="alert-tip">المعكوسات الضربية mod 26: 3↔9, 5↔21, 7↔15, 11↔19, 17↔23, 25↔25, 1↔1</div>
+  </div>
+</div>
+
+<!-- ===== AFFINE ===== -->
+<div id="sec-affine" class="section">
+  <div class="algo-card">
+    <div class="algo-title">التشفير الأفيني (Affine Cipher)</div>
+    <div class="algo-sub">ص19 — يجمع الضرب بـ k1 والإضافة بـ k2 معاً</div>
+    <div class="formula-box">
+      <div class="formula-row"><span class="formula-label">تشفير:</span><span>C = [(P × k1) + k2] mod 26</span></div>
+      <div class="formula-row"><span class="formula-label">فك التشفير:</span><span>P = [(C - k2) × k1⁻¹] mod 26</span></div>
+      <div class="formula-row"><span class="formula-label">شرط k1:</span><span>gcd(k1, 26) = 1 (نفس شرط الضربي)</span></div>
+    </div>
+    <div class="step-block">
+      <div class="step-row"><div class="step-n">1</div><div class="step-txt">اضرب P في k1</div></div>
+      <div class="step-row"><div class="step-n">2</div><div class="step-txt">أضف k2 للناتج</div></div>
+      <div class="step-row"><div class="step-n">3</div><div class="step-txt">طبّق mod 26</div></div>
+      <div class="step-row"><div class="step-n">فك</div><div class="step-txt">اطرح k2 أولاً ثم اضرب في k1⁻¹ ثم mod 26. إذا سالب: أضف 26</div></div>
+    </div>
+    <div class="calc-area">
+      <div class="calc-row">
+        <span class="calc-label">النص:</span>
+        <input class="calc-in" id="aff-txt" value="HELLO" style="width:120px">
+        <span class="calc-label">k1 =</span>
+        <input class="calc-in" id="aff-k1" value="7" type="number" style="width:60px">
+        <span class="calc-label">k2 =</span>
+        <input class="calc-in" id="aff-k2" value="2" type="number" style="width:60px">
+        <button class="calc-btn" onclick="doAffine()">احسب</button>
+      </div>
+      <div class="calc-row" style="margin-bottom:0">
+        <label style="font-size:13px;cursor:pointer"><input type="radio" name="aff-mode" value="enc" checked> تشفير</label>
+        <label style="font-size:13px;cursor:pointer;margin-right:12px"><input type="radio" name="aff-mode" value="dec"> فك التشفير</label>
+      </div>
+      <div id="aff-out" class="calc-out" style="margin-top:8px">اضغط احسب لرؤية الخطوات</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PLAYFAIR ===== -->
+<div id="sec-playfair" class="section">
+  <div class="algo-card">
+    <div class="algo-title">شفرة Playfair</div>
+    <div class="algo-sub">ص20 — استبدال أبجدي متعدد يُشفّر أزواجاً من الحروف في مصفوفة 5×5</div>
+    <div class="formula-box">
+      <div class="formula-row"><span class="formula-label">المصفوفة:</span><span>5×5 = 25 خانة (I و J في خانة واحدة)</span></div>
+      <div class="formula-row"><span class="formula-label">وحدة التشفير:</span><span>زوج حرفين في كل مرة (Bigram)</span></div>
+    </div>
+    <div class="step-block">
+      <div class="step-row"><div class="step-n">1</div><div class="step-txt">قسّم النص لأزواج: HELLO → HE, LL, O</div></div>
+      <div class="step-row"><div class="step-n">2</div><div class="step-txt">إذا تكرر حرفان في الزوج → أدخل X بينهما: LL → LX, LO</div></div>
+      <div class="step-row"><div class="step-n">3</div><div class="step-txt">إذا الحرفان في <b>نفس الصف</b> → خذ الحرف على يمين كل منهما (دوري)</div></div>
+      <div class="step-row"><div class="step-n">4</div><div class="step-txt">إذا في <b>نفس العمود</b> → خذ الحرف أسفل كل منهما (دوري)</div></div>
+      <div class="step-row"><div class="step-n">5</div><div class="step-txt">إذا <b>لا صف ولا عمود</b> → كل حرف يأخذ عمود الحرف الآخر في نفس صفه</div></div>
+      <div class="step-row"><div class="step-n">6</div><div class="step-txt">إذا النص عدد فردي → أضف X في النهاية</div></div>
+    </div>
+    <div class="vis-area">
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px">مصفوفة Playfair المثال (من المنهج):</div>
+      <div id="playfair-grid" style="display:inline-grid;grid-template-columns:repeat(5,36px);gap:3px"></div>
+    </div>
+    <div class="alert-tip">للفك: عكس القواعد — اليسار بدل اليمين، أعلى بدل أسفل، نفس منطق المستطيل</div>
+    <div class="badge-row">
+      <span class="badge b-blue">استُخدمت في الحرب العالمية الأولى (بريطانيا)</span>
+      <span class="badge b-green">676 زوجاً ممكناً بدل 26 حرفاً</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TRANSPOSITION ===== -->
+<div id="sec-transposition" class="section">
+  <div class="algo-card">
+    <div class="algo-title">التشفير التبديلي (Transposition)</div>
+    <div class="algo-sub">ص21-23 — يُغير مواضع الحروف لا هويتها</div>
+    <div class="step-block">
+      <div class="step-row"><div class="step-n">A</div><div class="step-txt"><b>Rail Fence (بدون مفتاح):</b> رتّب النص في صفين متعرجين، اقرأ صفاً ثم صفاً</div></div>
+      <div class="step-row"><div class="step-n">B</div><div class="step-txt"><b>عمودي بمفتاح رقمي:</b> اكتب النص في جدول، اقرأ الأعمدة بحسب ترتيب المفتاح</div></div>
+      <div class="step-row"><div class="step-n">C</div><div class="step-txt"><b>عمودي بكلمة مفتاح:</b> رتّب أحرف كلمة السر أبجدياً (A=1, B=2...) ثم اقرأ الأعمدة بالترتيب</div></div>
+    </div>
+    <div class="calc-area">
+      <div style="font-size:13px;font-weight:500;margin-bottom:8px">تجربة Rail Fence</div>
+      <div class="calc-row">
+        <span class="calc-label">النص:</span>
+        <input class="calc-in" id="rail-txt" value="MEETMEATPARK" style="width:180px">
+        <button class="calc-btn" onclick="doRailFence()">احسب</button>
+      </div>
+      <div id="rail-out" class="calc-out" style="margin-top:8px">اضغط احسب لرؤية الصفين</div>
+    </div>
+    <div class="calc-area" style="margin-top:0.5rem">
+      <div style="font-size:13px;font-weight:500;margin-bottom:8px">تجربة Keyed Columnar</div>
+      <div class="calc-row">
+        <span class="calc-label">النص:</span>
+        <input class="calc-in" id="col-txt" value="MEETMEATNEXTMIDNIGHT" style="width:180px">
+      </div>
+      <div class="calc-row">
+        <span class="calc-label">كلمة السر:</span>
+        <input class="calc-in" id="col-key" value="FANCY" style="width:100px">
+        <button class="calc-btn" onclick="doColumnar()">احسب</button>
+      </div>
+      <div id="col-out" class="calc-out" style="margin-top:8px">اضغط احسب لرؤية الجدول</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== XOR ===== -->
+<div id="sec-xor" class="section">
+  <div class="algo-card">
+    <div class="algo-title">تشفير XOR</div>
+    <div class="algo-sub">ص24-25 — عملية منطقية على البتات، أساس التشفير الحديث</div>
+    <div class="formula-box">
+      <div class="formula-row"><span class="formula-label">جدول الحقيقة:</span><span>0⊕0=0  0⊕1=1  1⊕0=1  1⊕1=0</span></div>
+      <div class="formula-row"><span class="formula-label">تشفير:</span><span>C = P XOR K</span></div>
+      <div class="formula-row"><span class="formula-label">فك التشفير:</span><span>P = C XOR K</span></div>
+      <div class="formula-row"><span class="formula-label">الخاصية الذهبية:</span><span>A XOR K XOR K = A</span></div>
+    </div>
+    <div class="calc-area">
+      <div class="calc-row">
+        <span class="calc-label">P (بتات):</span>
+        <input class="calc-in" id="xor-p" value="10101010" style="width:110px">
+      </div>
+      <div class="calc-row">
+        <span class="calc-label">K (مفتاح):</span>
+        <input class="calc-in" id="xor-k" value="11001100" style="width:110px">
+        <button class="calc-btn" onclick="doXOR()">احسب</button>
+      </div>
+      <div id="xor-out" class="calc-out" style="margin-top:8px">اضغط احسب</div>
+    </div>
+    <div class="badge-row">
+      <span class="badge b-green">نفس العملية للتشفير والفك</span>
+      <span class="badge b-green">سريع جداً على مستوى الأجهزة</span>
+      <span class="badge b-red">إعادة استخدام المفتاح = خطر كبير</span>
+      <span class="badge b-amber">OTP = مفتاح مرة واحدة = الأقوى نظرياً</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DES ===== -->
+<div id="sec-des" class="section">
+  <div class="algo-card">
+    <div class="algo-title">DES — Data Encryption Standard</div>
+    <div class="algo-sub">ص26-27 — خوارزمية كتل متناظرة كانت معياراً لعقود</div>
+    <div class="formula-box">
+      <div class="formula-row"><span class="formula-label">حجم الكتلة:</span><span>64 بت</span></div>
+      <div class="formula-row"><span class="formula-label">طول المفتاح:</span><span>56 بت (فعلياً 64 بت = 8 بتات للتحقق)</span></div>
+      <div class="formula-row"><span class="formula-label">الجولات:</span><span>19 مرحلة (1 أولى + 16 معقدة + 1 تبادل + 1 نهائية)</span></div>
+      <div class="formula-row"><span class="formula-label">المفاتيح الفرعية:</span><span>16 مفتاح فرعي × 48 بت لكل جولة</span></div>
+    </div>
+    <div class="vis-area">
+      <svg width="100%" viewBox="0 0 660 420" role="img"><title>مراحل DES</title>
+        <defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+        <rect x="240" y="10" width="180" height="36" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="330" y="32" text-anchor="middle" font-size="13" fill="#0C447C" font-weight="500">نص أصلي 64 بت</text>
+        <line x1="330" y1="46" x2="330" y2="65" stroke="#888" stroke-width="1" marker-end="url(#ar2)"/>
+        <rect x="240" y="65" width="180" height="32" rx="6" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+        <text x="330" y="85" text-anchor="middle" font-size="12" fill="#2C2C2A">ترتيب أولي (IP)</text>
+        <line x1="330" y1="97" x2="330" y2="116" stroke="#888" stroke-width="1" marker-end="url(#ar2)"/>
+        <rect x="190" y="116" width="280" height="36" rx="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+        <text x="330" y="138" text-anchor="middle" font-size="12" fill="#26215C" font-weight="500">16 جولة Feistel (k1..k16)</text>
+        <rect x="510" y="116" width="110" height="36" rx="6" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+        <text x="565" y="133" text-anchor="middle" font-size="11" fill="#412402">مفاتيح فرعية</text>
+        <text x="565" y="147" text-anchor="middle" font-size="11" fill="#633806">48 بت × 16</text>
+        <line x1="510" y1="134" x2="472" y2="134" stroke="#BA7517" stroke-width="1" marker-end="url(#ar2)"/>
+        <line x1="330" y1="152" x2="330" y2="170" stroke="#888" stroke-width="1" marker-end="url(#ar2)"/>
+        <rect x="240" y="170" width="180" height="32" rx="6" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+        <text x="330" y="190" text-anchor="middle" font-size="12" fill="#2C2C2A">تبادل النصفين</text>
+        <line x1="330" y1="202" x2="330" y2="220" stroke="#888" stroke-width="1" marker-end="url(#ar2)"/>
+        <rect x="240" y="220" width="180" height="32" rx="6" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+        <text x="330" y="240" text-anchor="middle" font-size="12" fill="#2C2C2A">ترتيب نهائي (IP⁻¹)</text>
+        <line x1="330" y1="252" x2="330" y2="270" stroke="#888" stroke-width="1" marker-end="url(#ar2)"/>
+        <rect x="240" y="270" width="180" height="36" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+        <text x="330" y="292" text-anchor="middle" font-size="13" fill="#173404" font-weight="500">نص مشفر 64 بت</text>
+        <rect x="30" y="116" width="140" height="62" rx="6" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+        <text x="100" y="136" text-anchor="middle" font-size="11" fill="#412402" font-weight="500">داخل كل جولة:</text>
+        <text x="100" y="152" text-anchor="middle" font-size="10" fill="#633806">توسيع 32→48 بت</text>
+        <text x="100" y="165" text-anchor="middle" font-size="10" fill="#633806">XOR مع Ki</text>
+        <text x="100" y="178" text-anchor="middle" font-size="10" fill="#633806">S-boxes + P-box</text>
+        <text x="40" y="320" font-size="11" fill="#791F1F">لماذا غير آمنة؟</text>
+        <text x="40" y="336" font-size="11" fill="#A32D2D">مفتاح 56 بت = 2^56 احتمال</text>
+        <text x="40" y="352" font-size="11" fill="#A32D2D">يُكسر في ساعات بالحوسبة الحديثة</text>
+      </svg>
+    </div>
+  </div>
+  <div class="algo-card">
+    <div class="algo-title">3DES — Triple DES</div>
+    <div class="algo-sub">ص28-29 — يطبق DES ثلاث مرات لرفع الأمان</div>
+    <div class="formula-box">
+      <div class="formula-row"><span class="formula-label">تشفير:</span><span>C = E_K3 [ D_K2 [ E_K1 [P] ] ]</span></div>
+      <div class="formula-row"><span class="formula-label">فك التشفير:</span><span>P = D_K1 [ E_K2 [ D_K3 [C] ] ]</span></div>
+      <div class="formula-row"><span class="formula-label">طول المفتاح:</span><span>3 × 56 = 168 بت فعلياً</span></div>
+      <div class="formula-row"><span class="formula-label">لماذا D وسط؟</span><span>للتوافق: إذا K1=K2=K3 فالناتج = DES عادي</span></div>
+    </div>
+    <div class="vis-area">
+      <svg width="100%" viewBox="0 0 660 90" role="img"><title>مراحل 3DES</title>
+        <defs><marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+        <rect x="10" y="27" width="70" height="36" rx="6" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="45" y="49" text-anchor="middle" font-size="12" fill="#0C447C">P (نص)</text>
+        <line x1="80" y1="45" x2="108" y2="45" stroke="#888" stroke-width="1" marker-end="url(#ar3)"/>
+        <rect x="110" y="20" width="110" height="50" rx="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+        <text x="165" y="40" text-anchor="middle" font-size="12" fill="#26215C" font-weight="500">تشفير E</text>
+        <text x="165" y="58" text-anchor="middle" font-size="11" fill="#534AB7">مفتاح K1</text>
+        <line x1="220" y1="45" x2="248" y2="45" stroke="#888" stroke-width="1" marker-end="url(#ar3)"/>
+        <rect x="250" y="20" width="110" height="50" rx="6" fill="#FAECE7" stroke="#993C1D" stroke-width="0.5"/>
+        <text x="305" y="40" text-anchor="middle" font-size="12" fill="#4A1B0C" font-weight="500">فك تشفير D</text>
+        <text x="305" y="58" text-anchor="middle" font-size="11" fill="#993C1D">مفتاح K2</text>
+        <line x1="360" y1="45" x2="388" y2="45" stroke="#888" stroke-width="1" marker-end="url(#ar3)"/>
+        <rect x="390" y="20" width="110" height="50" rx="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+        <text x="445" y="40" text-anchor="middle" font-size="12" fill="#26215C" font-weight="500">تشفير E</text>
+        <text x="445" y="58" text-anchor="middle" font-size="11" fill="#534AB7">مفتاح K3</text>
+        <line x1="500" y1="45" x2="528" y2="45" stroke="#888" stroke-width="1" marker-end="url(#ar3)"/>
+        <rect x="530" y="27" width="80" height="36" rx="6" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+        <text x="570" y="49" text-anchor="middle" font-size="12" fill="#173404">C (مشفر)</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RSA ===== -->
+<div id="sec-rsa" class="section">
+  <div class="algo-card">
+    <div class="algo-title">RSA — Rivest, Shamir, Adleman (1977)</div>
+    <div class="algo-sub">ص34-35 — أشهر خوارزمية مفتاح عام، أمانها مبني على صعوبة تحليل الأعداد الكبيرة</div>
+    <div class="formula-box">
+      <div class="formula-row"><span class="formula-label">توليد المفاتيح:</span><span>n = p × q  |  ø(n) = (p-1)(q-1)</span></div>
+      <div class="formula-row"><span class="formula-label">اختر e بحيث:</span><span>1 &lt; e &lt; ø(n)  و  gcd(e, ø(n)) = 1</span></div>
+      <div class="formula-row"><span class="formula-label">احسب d بحيث:</span><span>e × d mod ø(n) = 1</span></div>
+      <div class="formula-row"><span class="formula-label">مفتاح عام:</span><span>PU = {e, n}</span></div>
+      <div class="formula-row"><span class="formula-label">مفتاح خاص:</span><span>PR = {d, n}</span></div>
+      <div class="formula-row"><span class="formula-label">تشفير:</span><span>C = Mᵉ mod n</span></div>
+      <div class="formula-row"><span class="formula-label">فك التشفير:</span><span>M = Cᵈ mod n</span></div>
+    </div>
+    <div class="calc-area">
+      <div style="font-size:13px;font-weight:500;margin-bottom:8px">حاسبة RSA (أعداد صغيرة للتعلم)</div>
+      <div class="calc-row">
+        <span class="calc-label">p =</span>
+        <input class="calc-in" id="rsa-p" value="17" type="number" style="width:70px">
+        <span class="calc-label">q =</span>
+        <input class="calc-in" id="rsa-q" value="11" type="number" style="width:70px">
+        <button class="calc-btn" onclick="doRSAKeys()">أنشئ المفاتيح</button>
+      </div>
+      <div id="rsa-keys" class="calc-out" style="margin-top:8px">أدخل p و q وانقر "أنشئ المفاتيح"</div>
+      <div class="calc-row" style="margin-top:8px">
+        <span class="calc-label">الرسالة M =</span>
+        <input class="calc-in" id="rsa-m" value="88" type="number" style="width:80px">
+        <button class="calc-btn" onclick="doRSAEncrypt()">شفّر / فكّ</button>
+      </div>
+      <div id="rsa-enc" class="calc-out" style="margin-top:8px">أنشئ المفاتيح أولاً ثم شفّر</div>
+    </div>
+    <div class="badge-row">
+      <span class="badge b-red">بطيء (1000x أبطأ من AES)</span>
+      <span class="badge b-green">يحل مشكلة توزيع المفاتيح</span>
+      <span class="badge b-blue">يدعم التوقيع الرقمي</span>
+      <span class="badge b-amber">يُستخدم في HTTPS و SSL</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HASH ===== -->
+<div id="sec-hash" class="section">
+  <div class="algo-card">
+    <div class="algo-title">دوال التجزئة — MD5 و SHA-1</div>
+    <div class="algo-sub">ص15-16 — دوال أحادية الاتجاه تُنتج بصمة رقمية ثابتة الحجم</div>
+    <div class="formula-box">
+      <div class="formula-row"><span class="formula-label">MD5:</span><span>ناتج 128 بت (32 حرف hex) — بها ثغرات، لا تُستخدم أمنياً</span></div>
+      <div class="formula-row"><span class="formula-label">SHA-1:</span><span>ناتج 160 بت (40 حرف hex) — أأمن لكن بها ثغرات أيضاً</span></div>
+      <div class="formula-row"><span class="formula-label">الحديث:</span><span>SHA-256 (256 بت) و SHA-512 (512 بت) هي المعيار الآن</span></div>
+    </div>
+    <div class="step-block">
+      <div class="step-row"><div class="step-n">1</div><div class="step-txt">مدخل بأي حجم → دالة التجزئة → ناتج بحجم ثابت (البصمة)</div></div>
+      <div class="step-row"><div class="step-n">2</div><div class="step-txt">أحادية الاتجاه: معرفة الناتج لا تُعيّن المدخل</div></div>
+      <div class="step-row"><div class="step-n">3</div><div class="step-txt">Collision-Free: مستحيل إيجاد مدخلين يُنتجان نفس البصمة</div></div>
+      <div class="step-row"><div class="step-n">4</div><div class="step-txt">Avalanche Effect: تغيير بت واحد يُغير ~50% من البتات في الناتج</div></div>
+    </div>
+    <div class="vis-area">
+      <svg width="100%" viewBox="0 0 660 140" role="img"><title>كيف تعمل التجزئة</title>
+        <defs><marker id="ar4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+        <rect x="10" y="20" width="130" height="36" rx="6" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="75" y="42" text-anchor="middle" font-size="12" fill="#0C447C">"password123"</text>
+        <rect x="10" y="72" width="130" height="36" rx="6" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="75" y="94" text-anchor="middle" font-size="12" fill="#0C447C">"password124"</text>
+        <line x1="140" y1="38" x2="218" y2="60" stroke="#888" stroke-width="1" marker-end="url(#ar4)"/>
+        <line x1="140" y1="90" x2="218" y2="70" stroke="#888" stroke-width="1" marker-end="url(#ar4)"/>
+        <rect x="220" y="48" width="110" height="36" rx="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+        <text x="275" y="70" text-anchor="middle" font-size="12" fill="#26215C" font-weight="500">Hash Function</text>
+        <line x1="330" y1="55" x2="358" y2="42" stroke="#888" stroke-width="1" marker-end="url(#ar4)"/>
+        <line x1="330" y1="75" x2="358" y2="88" stroke="#888" stroke-width="1" marker-end="url(#ar4)"/>
+        <rect x="360" y="15" width="290" height="36" rx="6" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+        <text x="505" y="31" text-anchor="middle" font-size="10" fill="#173404">482c811da5d5b4bc</text>
+        <text x="505" y="45" text-anchor="middle" font-size="10" fill="#27500A">6024cbc07c1b3e65</text>
+        <rect x="360" y="68" width="290" height="36" rx="6" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+        <text x="505" y="84" text-anchor="middle" font-size="10" fill="#173404">a1b2c3d4e5f60789</text>
+        <text x="505" y="98" text-anchor="middle" font-size="10" fill="#27500A">1a2b3c4d5e6f0987</text>
+        <text x="505" y="126" text-anchor="middle" font-size="11" fill="#3B6D11">تغيير حرف واحد = بصمة مختلفة كلياً</text>
+      </svg>
+    </div>
+    <div class="badge-row">
+      <span class="badge b-blue">تخزين كلمات المرور</span>
+      <span class="badge b-blue">التحقق من سلامة الملفات</span>
+      <span class="badge b-blue">التوقيعات الرقمية</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== COMPARE ===== -->
+<div id="sec-compare" class="section">
+  <div style="font-size:15px;font-weight:500;margin-bottom:1rem;color:var(--color-text-primary)">مقارنة شاملة لكل الخوارزميات</div>
+  <div class="cmp-grid">
+    <div class="cmp-card">
+      <div class="cmp-name">الإضافي (قيصر)</div>
+      <div class="cmp-row"><span>المفاتيح</span><span class="cmp-val">1 (1-25)</span></div>
+      <div class="cmp-row"><span>الاحتمالات</span><span class="cmp-val">25 فقط</span></div>
+      <div class="cmp-row"><span>وحدة التشفير</span><span class="cmp-val">حرف</span></div>
+      <div class="cmp-row"><span>الأمان</span><span style="color:var(--color-text-danger)">ضعيف جداً</span></div>
+    </div>
+    <div class="cmp-card">
+      <div class="cmp-name">الضربي</div>
+      <div class="cmp-row"><span>المفاتيح</span><span class="cmp-val">1 (12 قيمة)</span></div>
+      <div class="cmp-row"><span>الاحتمالات</span><span class="cmp-val">12 فقط</span></div>
+      <div class="cmp-row"><span>وحدة التشفير</span><span class="cmp-val">حرف</span></div>
+      <div class="cmp-row"><span>الأمان</span><span style="color:var(--color-text-danger)">ضعيف</span></div>
+    </div>
+    <div class="cmp-card">
+      <div class="cmp-name">الأفيني</div>
+      <div class="cmp-row"><span>المفاتيح</span><span class="cmp-val">2 (k1, k2)</span></div>
+      <div class="cmp-row"><span>الاحتمالات</span><span class="cmp-val">12×26=312</span></div>
+      <div class="cmp-row"><span>وحدة التشفير</span><span class="cmp-val">حرف</span></div>
+      <div class="cmp-row"><span>الأمان</span><span style="color:var(--color-text-warning)">متوسط</span></div>
+    </div>
+    <div class="cmp-card">
+      <div class="cmp-name">Playfair</div>
+      <div class="cmp-row"><span>المفاتيح</span><span class="cmp-val">مصفوفة 5×5</span></div>
+      <div class="cmp-row"><span>الاحتمالات</span><span class="cmp-val">676 زوج</span></div>
+      <div class="cmp-row"><span>وحدة التشفير</span><span class="cmp-val">زوج حروف</span></div>
+      <div class="cmp-row"><span>الأمان</span><span style="color:var(--color-text-warning)">جيد (تاريخياً)</span></div>
+    </div>
+    <div class="cmp-card">
+      <div class="cmp-name">DES</div>
+      <div class="cmp-row"><span>المفاتيح</span><span class="cmp-val">1 (56 بت)</span></div>
+      <div class="cmp-row"><span>الاحتمالات</span><span class="cmp-val">2^56</span></div>
+      <div class="cmp-row"><span>وحدة التشفير</span><span class="cmp-val">كتلة 64 بت</span></div>
+      <div class="cmp-row"><span>الأمان</span><span style="color:var(--color-text-danger)">قديم/ضعيف</span></div>
+    </div>
+    <div class="cmp-card">
+      <div class="cmp-name">3DES</div>
+      <div class="cmp-row"><span>المفاتيح</span><span class="cmp-val">3 (168 بت)</span></div>
+      <div class="cmp-row"><span>الاحتمالات</span><span class="cmp-val">2^168</span></div>
+      <div class="cmp-row"><span>وحدة التشفير</span><span class="cmp-val">كتلة 64 بت</span></div>
+      <div class="cmp-row"><span>الأمان</span><span style="color:var(--color-text-warning)">مقبول لكن بطيء</span></div>
+    </div>
+    <div class="cmp-card">
+      <div class="cmp-name">RSA</div>
+      <div class="cmp-row"><span>المفاتيح</span><span class="cmp-val">2 (عام+خاص)</span></div>
+      <div class="cmp-row"><span>طول المفتاح</span><span class="cmp-val">2048+ بت</span></div>
+      <div class="cmp-row"><span>وحدة التشفير</span><span class="cmp-val">أعداد كبيرة</span></div>
+      <div class="cmp-row"><span>الأمان</span><span style="color:var(--color-text-success)">قوي جداً</span></div>
+    </div>
+    <div class="cmp-card">
+      <div class="cmp-name">MD5</div>
+      <div class="cmp-row"><span>النوع</span><span class="cmp-val">تجزئة</span></div>
+      <div class="cmp-row"><span>طول الناتج</span><span class="cmp-val">128 بت</span></div>
+      <div class="cmp-row"><span>اتجاهية</span><span class="cmp-val">أحادية</span></div>
+      <div class="cmp-row"><span>الأمان</span><span style="color:var(--color-text-danger)">ثغرات معروفة</span></div>
+    </div>
+    <div class="cmp-card">
+      <div class="cmp-name">SHA-1</div>
+      <div class="cmp-row"><span>النوع</span><span class="cmp-val">تجزئة</span></div>
+      <div class="cmp-row"><span>طول الناتج</span><span class="cmp-val">160 بت</span></div>
+      <div class="cmp-row"><span>اتجاهية</span><span class="cmp-val">أحادية</span></div>
+      <div class="cmp-row"><span>الأمان</span><span style="color:var(--color-text-warning)">ثغرات، محدود</span></div>
+    </div>
+  </div>
+  <div style="margin-top:1rem">
+    <svg width="100%" viewBox="0 0 660 180" role="img"><title>شجرة تصنيف خوارزميات التشفير</title>
+      <defs><marker id="ar5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <rect x="240" y="10" width="180" height="32" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="330" y="30" text-anchor="middle" font-size="13" fill="#26215C" font-weight="500">خوارزميات التشفير</text>
+      <line x1="280" y1="42" x2="170" y2="72" stroke="#534AB7" stroke-width="1" marker-end="url(#ar5)"/>
+      <line x1="330" y1="42" x2="330" y2="72" stroke="#534AB7" stroke-width="1" marker-end="url(#ar5)"/>
+      <line x1="380" y1="42" x2="490" y2="72" stroke="#534AB7" stroke-width="1" marker-end="url(#ar5)"/>
+      <rect x="80" y="72" width="170" height="30" rx="6" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+      <text x="165" y="91" text-anchor="middle" font-size="12" fill="#04342C">تشفير تقليدي</text>
+      <rect x="245" y="72" width="170" height="30" rx="6" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+      <text x="330" y="91" text-anchor="middle" font-size="12" fill="#412402">تشفير متناظر</text>
+      <rect x="410" y="72" width="170" height="30" rx="6" fill="#FAECE7" stroke="#993C1D" stroke-width="0.5"/>
+      <text x="495" y="91" text-anchor="middle" font-size="12" fill="#4A1B0C">تشفير غير متناظر</text>
+      <line x1="130" y1="102" x2="80" y2="130" stroke="#0F6E56" stroke-width="0.8" marker-end="url(#ar5)"/>
+      <line x1="165" y1="102" x2="165" y2="130" stroke="#0F6E56" stroke-width="0.8" marker-end="url(#ar5)"/>
+      <line x1="200" y1="102" x2="250" y2="130" stroke="#0F6E56" stroke-width="0.8" marker-end="url(#ar5)"/>
+      <text x="72" y="148" text-anchor="middle" font-size="11" fill="#085041">إضافي/ضربي/أفيني</text>
+      <text x="165" y="148" text-anchor="middle" font-size="11" fill="#085041">Playfair</text>
+      <text x="255" y="148" text-anchor="middle" font-size="11" fill="#085041">تبديلي</text>
+      <line x1="300" y1="102" x2="285" y2="130" stroke="#854F0B" stroke-width="0.8" marker-end="url(#ar5)"/>
+      <line x1="360" y1="102" x2="375" y2="130" stroke="#854F0B" stroke-width="0.8" marker-end="url(#ar5)"/>
+      <text x="285" y="148" text-anchor="middle" font-size="11" fill="#633806">DES / 3DES</text>
+      <text x="375" y="148" text-anchor="middle" font-size="11" fill="#633806">AES</text>
+      <text x="495" y="148" text-anchor="middle" font-size="11" fill="#712B13">RSA</text>
+    </svg>
+  </div>
+</div>
+</div>
+
+<script>
+const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function ci(c){return ALPHA.indexOf(c.toUpperCase())}
+function cn(n){return ALPHA[((n%26)+26)%26]}
+function mod26(n){return((n%26)+26)%26}
+
+function show(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function doAdditive(){
+  const txt=document.getElementById('add-txt').value.toUpperCase().replace(/[^A-Z]/g,'');
+  const k=parseInt(document.getElementById('add-k').value)||0;
+  const enc=document.querySelector('input[name="add-mode"]:checked').value==='enc';
+  let out='';
+  for(const c of txt){
+    const p=ci(c);
+    const r=enc?mod26(p+k):mod26(p-k);
+    out+=`${c}(${p}) ${enc?'+':'-'} ${k} = ${enc?p+k:p-k} mod 26 = ${r} → ${cn(r)}\n`;
+  }
+  const result=txt.split('').map(c=>cn(enc?mod26(ci(c)+k):mod26(ci(c)-k))).join('');
+  document.getElementById('add-out').textContent=out+'\nالنتيجة: '+result;
+}
+
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function modInverse(a,m){
+  for(let x=1;x<m;x++)if((a*x)%m===1)return x;
+  return -1;
+}
+
+function doMult(){
+  const txt=document.getElementById('mul-txt').value.toUpperCase().replace(/[^A-Z]/g,'');
+  const k=parseInt(document.getElementById('mul-k').value)||1;
+  const enc=document.querySelector('input[name="mul-mode"]:checked').value==='enc';
+  if(gcd(k,26)!==1){document.getElementById('mul-out').textContent='خطأ: k='+k+' لا يحقق gcd(k,26)=1\nاختر من: 1,3,5,7,9,11,15,17,19,21,23,25';return}
+  const inv=modInverse(k,26);
+  let out='';
+  for(const c of txt){
+    const p=ci(c);
+    let r,expr;
+    if(enc){r=mod26(p*k);expr=`${c}(${p}) × ${k} = ${p*k} mod 26 = ${r}`}
+    else{r=mod26(p*inv);expr=`${c}(${p}) × ${inv}(=k⁻¹) = ${p*inv} mod 26 = ${r}`}
+    out+=`${expr} → ${cn(r)}\n`;
+  }
+  const result=txt.split('').map(c=>{const p=ci(c);return cn(enc?mod26(p*k):mod26(p*inv))}).join('');
+  if(!enc)out=`k⁻¹ mod 26 = ${inv}\n`+out;
+  document.getElementById('mul-out').textContent=out+'\nالنتيجة: '+result;
+}
+
+function doAffine(){
+  const txt=document.getElementById('aff-txt').value.toUpperCase().replace(/[^A-Z]/g,'');
+  const k1=parseInt(document.getElementById('aff-k1').value)||1;
+  const k2=parseInt(document.getElementById('aff-k2').value)||0;
+  const enc=document.querySelector('input[name="aff-mode"]:checked').value==='enc';
+  if(gcd(k1,26)!==1){document.getElementById('aff-out').textContent='خطأ: k1='+k1+' لا يحقق gcd(k1,26)=1';return}
+  const inv=modInverse(k1,26);
+  let out='';
+  for(const c of txt){
+    const p=ci(c);
+    let r;
+    if(enc){r=mod26(p*k1+k2);out+=`${c}(${p}): [(${p}×${k1})+${k2}]=${p*k1+k2} mod26=${r} → ${cn(r)}\n`}
+    else{r=mod26((p-k2)*inv);out+=`${c}(${p}): [(${p}-${k2})×${inv}]=${(p-k2)*inv} mod26=${r} → ${cn(r)}\n`}
+  }
+  const result=txt.split('').map(c=>{const p=ci(c);return cn(enc?mod26(p*k1+k2):mod26((p-k2)*inv))}).join('');
+  document.getElementById('aff-out').textContent=out+'\nالنتيجة: '+result;
+}
+
+function doXOR(){
+  const p=document.getElementById('xor-p').value.replace(/[^01]/g,'');
+  const k=document.getElementById('xor-k').value.replace(/[^01]/g,'');
+  const len=Math.max(p.length,k.length);
+  const pp=p.padStart(len,'0');
+  const kk=k.padStart(len,'0');
+  let c='';
+  for(let i=0;i<len;i++)c+=pp[i]===kk[i]?'0':'1';
+  let vc='';
+  for(let i=0;i<len;i++)vc+=c[i]===kk[i]?'0':'1';
+  document.getElementById('xor-out').textContent=`P:  ${pp}\nK:  ${kk}\nC = P⊕K: ${c}\n\nفك التشفير:\nC:  ${c}\nK:  ${kk}\nP = C⊕K: ${vc}`;
+}
+
+function doRailFence(){
+  const txt=document.getElementById('rail-txt').value.toUpperCase().replace(/[^A-Z]/g,'');
+  let r1='',r2='';
+  for(let i=0;i<txt.length;i++){if(i%2===0)r1+=txt[i];else r2+=txt[i]}
+  let vis='';
+  for(let i=0;i<txt.length;i++){vis+=(i%2===0?txt[i]+' ':'. ')}
+  let vis2='';
+  for(let i=0;i<txt.length;i++){vis2+=(i%2===1?txt[i]+' ':'. ')}
+  document.getElementById('rail-out').textContent=`الصف 1: ${vis.trim()}\nالصف 2: ${vis2.trim()}\n\nالصف 1: ${r1}\nالصف 2: ${r2}\nالشفرة: ${r1+r2}`;
+}
+
+function doColumnar(){
+  let txt=document.getElementById('col-txt').value.toUpperCase().replace(/[^A-Z]/g,'');
+  const key=document.getElementById('col-key').value.toUpperCase().replace(/[^A-Z]/g,'');
+  if(!key){document.getElementById('col-out').textContent='أدخل كلمة المفتاح';return}
+  const cols=key.length;
+  while(txt.length%cols!==0)txt+='X';
+  const rows=txt.length/cols;
+  const grid=[];
+  for(let i=0;i<rows;i++)grid.push(txt.slice(i*cols,(i+1)*cols));
+  const order=[...key].map((c,i)=>({c,i})).sort((a,b)=>a.c.localeCompare(b.c)).map((x,rank)=>({...x,rank})).sort((a,b)=>a.i-b.i).map(x=>x.rank+1);
+  const colOrder=[...Array(cols).keys()].sort((a,b)=>order[a]-order[b]);
+  let out='كلمة المفتاح: '+key+'\n';
+  out+='الترتيب: '+order.join(' ')+'\n\n';
+  out+='الجدول:\n';
+  for(let i=0;i<rows;i++)out+=grid[i].split('').join(' ')+'\n';
+  out+='\nقراءة الأعمدة (بالترتيب):\n';
+  let cipher='';
+  for(let ci2=1;ci2<=cols;ci2++){
+    const colIdx=order.indexOf(ci2);
+    let col='';
+    for(let ri=0;ri<rows;ri++)col+=grid[ri][colIdx];
+    out+=`العمود ${ci2} (${key[colIdx]}): ${col}\n`;
+    cipher+=col;
+  }
+  out+='\nالشفرة النهائية: '+cipher;
+  document.getElementById('col-out').textContent=out;
+}
+
+let rsaN=0,rsaE=0,rsaD=0;
+function isPrime(n){if(n<2)return false;for(let i=2;i<=Math.sqrt(n);i++)if(n%i===0)return false;return true}
+function bigModPow(base,exp,mod){let result=1n;base=BigInt(base)%BigInt(mod);exp=BigInt(exp);mod=BigInt(mod);while(exp>0n){if(exp%2n===1n)result=result*base%mod;exp=exp/2n;base=base*base%mod}return Number(result)}
+
+function doRSAKeys(){
+  const p=parseInt(document.getElementById('rsa-p').value);
+  const q=parseInt(document.getElementById('rsa-q').value);
+  if(!isPrime(p)||!isPrime(q)){document.getElementById('rsa-keys').textContent='خطأ: p و q يجب أن يكونا عددين أوليين!';return}
+  if(p===q){document.getElementById('rsa-keys').textContent='خطأ: p ≠ q';return}
+  rsaN=p*q;
+  const phi=(p-1)*(q-1);
+  let e=2;
+  while(e<phi&&gcd(e,phi)!==1)e++;
+  rsaE=e;
+  let d=1;
+  while((rsaE*d)%phi!==1)d++;
+  rsaD=d;
+  document.getElementById('rsa-keys').textContent=`p = ${p},  q = ${q}\nn = p×q = ${rsaN}\nø(n) = (${p}-1)(${q}-1) = ${phi}\n\ne = ${rsaE}  (gcd(${rsaE},${phi})=${gcd(rsaE,phi)})\nd = ${rsaD}  (${rsaE}×${rsaD} mod ${phi} = ${(rsaE*rsaD)%phi})\n\nالمفتاح العام  PU = {e=${rsaE}, n=${rsaN}}\nالمفتاح الخاص PR = {d=${rsaD}, n=${rsaN}}`;
+}
+
+function doRSAEncrypt(){
+  if(!rsaN){document.getElementById('rsa-enc').textContent='أنشئ المفاتيح أولاً';return}
+  const M=parseInt(document.getElementById('rsa-m').value);
+  if(M>=rsaN){document.getElementById('rsa-enc').textContent=`خطأ: M يجب أن يكون أصغر من n=${rsaN}`;return}
+  const C=bigModPow(M,rsaE,rsaN);
+  const M2=bigModPow(C,rsaD,rsaN);
+  document.getElementById('rsa-enc').textContent=`تشفير:\nC = M^e mod n\nC = ${M}^${rsaE} mod ${rsaN} = ${C}\n\nفك التشفير:\nM = C^d mod n\nM = ${C}^${rsaD} mod ${rsaN} = ${M2}\n\n${M2===M?'تطابق: M الأصلية = '+M2+' ✓':'خطأ في الحساب'}`;
+}
+
+const PF_MATRIX=[['L','G','D','B','A'],['Q','M','H','E','C'],['U','R','N','I','F'],['X','V','S','O','K'],['Z','Y','W','T','P']];
+const grid=document.getElementById('playfair-grid');
+PF_MATRIX.flat().forEach(c=>{
+  const el=document.createElement('div');
+  el.textContent=c==='I'?'I/J':c;
+  el.style.cssText='width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;background:var(--color-background-info);color:var(--color-text-info);border-radius:4px;font-family:var(--font-mono)';
+  grid.appendChild(el);
+});
+</script>
